@@ -1,0 +1,14 @@
+#ifndef FUNCTIONS_H
+#define FUNCTIONS_H
+
+
+//AUN FUNCTIONS
+
+
+
+//IBRAHIM FUNCTIONS
+
+
+//BURHAN FUNCTIONS
+
+#endif
