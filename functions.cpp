@@ -1,1 +1,10 @@
 #include "functions.h"
+
+//AUN FUNCTIONS
+
+
+
+//IBRAHIM FUNCTIONS
+
+
+//BURHAN FUNCTIONS
