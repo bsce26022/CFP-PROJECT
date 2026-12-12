@@ -1,8 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
-constexpr int COURT_WIDTH = 1280;
-constexpr int COURT_HEIGHT = 720;
+const int COURT_WIDTH = 1280;
+const int COURT_HEIGHT = 720;
 
 #include <string>
 #include "raylib.h"
@@ -12,12 +12,12 @@ enum GameScreen{
     INSTRUCTIONS,  
     SETUP,         
     GAMEPLAY,      
-    RESULTS        
+    RESULTS,        
     COUNTDOWN
 };
 
 // Adds a countdown screen without changing the existing screen names or the numeric values of existing screens.
-constexpr int WINNING_SCORE = 10;
+const int WINNING_SCORE = 10;
 
 enum class Point {
     None,
