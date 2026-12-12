@@ -8,11 +8,21 @@ constexpr int COURT_HEIGHT = 720;
 #include "raylib.h"
 
 enum GameScreen{
-    MAIN_MENU,     // 0
-    INSTRUCTIONS,  // 1
-    SETUP,         // 2
-    GAMEPLAY,      // 3
-    RESULTS        // 4
+    MAIN_MENU,     
+    INSTRUCTIONS,  
+    SETUP,         
+    GAMEPLAY,      
+    RESULTS        
+    COUNTDOWN
+};
+
+// Adds a countdown screen without changing the existing screen names or the numeric values of existing screens.
+constexpr int WINNING_SCORE = 10;
+
+enum class Point {
+    None,
+    Player1,
+    Player2
 };
 
 struct Player {
@@ -44,6 +54,8 @@ struct Game{
     bool running = true;
     bool paused = false;
     int winner = 0;  // 0 = no winner decided, 1 = player1 wins, 2 = player2 wins
+    float countdown = 0.0f;  // seconds remaining before the ball is served
+    bool serveRight = true;  // true: next serve travels right; false: left
 };
 
 
