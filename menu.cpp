@@ -1,5 +1,13 @@
 #include "menu.h"
 
+Color availableColors[8] = {RED, BLUE, GREEN, YELLOW, ORANGE, PURPLE, PINK, WHITE};
+
+void colourIndexLimiter(int &index){
+    if (index > 7) index = 0;
+    else if (index < 0) index = 7;
+}
+
+
 void updateMainMenu(Game &game){
     if (IsKeyPressed(KEY_ENTER) == true){
         game.currentScreen = SETUP;
@@ -43,21 +51,157 @@ void drawInstructions(){
     DrawText("Press 'BACKSPACE' to return to MAIN MENU", 50, 670, 25, DARKGRAY);
 }
 
-
-
-
-
-
-
-
-
 void editPlayerName(string &name){
+    int key = GetCharPressed();
 
+    while (key > 0){
+        if (key >= 32 && key <= 125 && name.length() < 20){
+            name += (char)key;
+        }
+        key = GetCharPressed();
+    }
+    if (IsKeyPressed(KEY_BACKSPACE) == true && !name.empty()){
+        name.pop_back();
+    }
 }
-bool updateSetup(Game &game){
 
-    return true;
+bool updateSetup(Game &game){        // for setupSelection:
+    if (IsKeyPressed(KEY_UP)){       // 0 = player1 name, 1 = player2 name, 2 = paddle1 colour
+        game.setupSelection--;       // 3 = paddle2 colour, 4 = ball colour, 5 = BG colour, 6 = play
+    }
+    else if (IsKeyPressed(KEY_DOWN)){
+        game.setupSelection++;
+    }
+
+    if (game.setupSelection < 0){
+        game.setupSelection = 6;
+    }
+    else if (game.setupSelection > 6){
+        game.setupSelection = 0;
+    }
+
+
+    if (IsKeyPressed(KEY_RIGHT)){
+        if (game.setupSelection == 2){
+            game.player1ColorIndex++;
+        }
+        else if (game.setupSelection == 3){
+            game.player2ColorIndex++;
+        }
+        else if (game.setupSelection == 4){
+            game.ballColorIndex++;
+        }
+        else if (game.setupSelection == 5){
+            game.backgroundColorIndex++;
+        }
+    }
+    else if (IsKeyPressed(KEY_LEFT)){
+        if (game.setupSelection == 2){
+            game.player1ColorIndex--;
+        }
+        else if (game.setupSelection == 3){
+            game.player2ColorIndex--;
+        }
+        else if (game.setupSelection == 4){
+            game.ballColorIndex--;
+        }
+        else if (game.setupSelection == 5){
+            game.backgroundColorIndex--;
+        }
+    }
+
+    colourIndexLimiter (game.player1ColorIndex);     // keeps colour array index b/w 0 and 7
+    colourIndexLimiter (game.player2ColorIndex);
+    colourIndexLimiter (game.backgroundColorIndex);
+    colourIndexLimiter (game.ballColorIndex);
+
+    game.player1.paddleColour = availableColors[game.player1ColorIndex];
+    game.player2.paddleColour = availableColors[game.player2ColorIndex];
+    game.ball.colour = availableColors[game.ballColorIndex];
+    game.backgroundColour = availableColors[game.backgroundColorIndex];
+
+
+    if (game.setupSelection == 0){
+        editPlayerName(game.player1.name);
+    }
+    else if (game.setupSelection == 1){
+        editPlayerName(game.player2.name);
+    }
+
+
+    if (IsKeyPressed(KEY_BACKSPACE) && game.setupSelection != 0 && game.setupSelection != 1){
+        game.currentScreen = MAIN_MENU;
+        return false;
+    }
+
+    if (IsKeyPressed(KEY_ENTER) && game.setupSelection == 6){
+        if (game.player1.name.empty()){
+            game.player1.name = "Player 1";
+        }
+
+        if (game.player2.name.empty()){
+            game.player2.name = "Player 2";
+        }
+
+        game.currentScreen = GAMEPLAY;
+        return true;
+    }
+
+    return false;
 }
+
 void drawSetup(Game &game){
 
+    ClearBackground(SKYBLUE);
+
+    DrawText("===== PLAYER SETUP =====", 240, 70, 60, DARKBLUE);
+
+    // Player 1 Name
+    if (game.setupSelection == 0)
+        DrawText(">", 180, 180, 35, YELLOW);
+    DrawText(TextFormat("PLAYER 1 NAME: %s", game.player1.name.c_str()), 220, 180, 30, DARKGRAY);
+
+    // Player 2 Name
+    if (game.setupSelection == 1)
+        DrawText(">", 180, 240, 35, YELLOW);
+    DrawText(TextFormat("PLAYER 2 NAME: %s", game.player2.name.c_str()), 220, 240, 30, DARKGRAY);
+
+
+    // Player 1 Paddle Colour
+    if (game.setupSelection == 2)
+        DrawText(">", 180, 300, 35, YELLOW);
+    DrawText("PLAYER 1 PADDLE COLOUR:", 220, 300, 30, DARKGRAY);
+    DrawRectangle(670, 300, 50, 30, availableColors[game.player1ColorIndex]);
+
+
+    // Player 2 Paddle Colour
+    if (game.setupSelection == 3)
+        DrawText(">", 180, 360, 35, YELLOW);
+    DrawText("PLAYER 2 PADDLE COLOUR:", 220, 360, 30, DARKGRAY);
+    DrawRectangle(670, 360, 50, 30, availableColors[game.player2ColorIndex]);
+
+
+    // Ball Colour
+    if (game.setupSelection == 4)
+        DrawText(">", 180, 420, 35, YELLOW);
+    DrawText("BALL COLOUR:", 220, 420, 30, DARKGRAY);
+    DrawRectangle(670, 420, 50, 30, availableColors[game.ballColorIndex]);
+
+
+    // Background Colour
+    if (game.setupSelection == 5)
+        DrawText(">", 180, 480, 35, YELLOW);
+    DrawText("BACKGROUND COLOUR:", 220, 480, 30, DARKGRAY);
+    DrawRectangle(670, 480, 50, 30, availableColors[game.backgroundColorIndex]);
+
+
+    // Play
+    if (game.setupSelection == 6)
+        DrawText(">", 560, 570, 35, YELLOW);
+    DrawText("PLAY", 600, 570, 35, RAYWHITE);
+
+
+    // Instructions
+    DrawText("UP/DOWN: SELECT     LEFT/RIGHT: CHANGE", 45, 640, 25, DARKGRAY);
+    DrawText("BACKSPACE: MAIN MENU", 45, 680, 25, DARKGRAY);
 }
