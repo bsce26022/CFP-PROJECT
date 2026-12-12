@@ -42,10 +42,10 @@ void updatePaddles(Game& game, float dt)
 
 
 
-int updateBall(Game& game, float dt)
+point updateBall(Game& game, float dt)
 {
     if (game.paused || game.currentScreen != GAMEPLAY)
-        return 0;
+        return Point::None;
 
     Ball& ball = game.ball;
 
@@ -106,13 +106,13 @@ int updateBall(Game& game, float dt)
 
     // Ball exits through right side
     if (ball.position.x - ball.radius > COURT_WIDTH)
-        return 1;  // Player 1 scores
+        return Point::Player1;  // Player 1 scores
 
     // Ball exits through left side
     if (ball.position.x + ball.radius < 0)
-        return 2;  // Player 2 scores
+        return Point::Player2;  // Player 2 scores
 
-    return 0;
+    return Point::None;
 }
 
 

@@ -5,12 +5,14 @@ using namespace std;
 // starts a new match (also used for Play Again)
 void startMatch(Game& game)
 {
-    game.leftPlayer.score = 0;
-    game.rightPlayer.score = 0;
+    game.player1.score = 0;
+    game.player2.score = 0;
+    game.winner = 0;
+    game.paused = false;
 
     // put both paddles in the middle
-    game.leftPlayer.paddle.y = 310;
-    game.rightPlayer.paddle.y = 310;
+    game.player1.paddle.y = 310;
+    game.player2.paddle.y = 310;
 
     game.serveRight = true;
     prepareServe(game);
@@ -21,16 +23,21 @@ void prepareServe(Game& game)
 {
     game.ball.position.x = 640;
     game.ball.position.y = 360;
-    game.ball.velocity.x = 0;
-    game.ball.velocity.y = 0;
+    game.ball.speed.x = 0;
+    game.ball.speed.y = 0;
 
     game.countdown = 3;
-    game.screen = Screen::Countdown;
+    game.currentScreen = COUNTDOWN;
 }
 
 // counts down, then serves the ball
 void updateCountdown(Game& game, float dt)
 {
+    if (game.paused)
+    {
+        return;
+    }
+
     game.countdown = game.countdown - dt;
 
     if (game.countdown <= 0)
@@ -39,13 +46,13 @@ void updateCountdown(Game& game, float dt)
 
         if (game.serveRight == true)
         {
-            game.ball.velocity.x = 400;
+            game.ball.speed.x = 400;
         }
         else
         {
-            game.ball.velocity.x = -400;
+            game.ball.speed.x = -400;
         }
-        game.ball.velocity.y = 0;
+        game.ball.speed.y = 0;
 
         // next serve goes the other way
         if (game.serveRight == true)
@@ -57,26 +64,36 @@ void updateCountdown(Game& game, float dt)
             game.serveRight = true;
         }
 
-        game.screen = Screen::Playing;
+        game.currentScreen = GAMEPLAY;
     }
 }
 
 // gives one point to the player who scored
 void awardPoint(Game& game, Point scorer)
 {
-    if (scorer == Point::LeftPlayer)
+    if (scorer == Point::Player1)
     {
-        game.leftPlayer.score = game.leftPlayer.score + 1;
+        game.player1.score = game.player1.score + 1;
     }
-    if (scorer == Point::RightPlayer)
+    else if (scorer == Point::Player2)
     {
-        game.rightPlayer.score = game.rightPlayer.score + 1;
+        game.player2.score = game.player2.score + 1;
+    }
+    else
+    {
+        return;
     }
 
     // check if someone has reached 10
-    if (game.leftPlayer.score == WINNING_SCORE || game.rightPlayer.score == WINNING_SCORE)
+    if (game.player1.score >= WINNING_SCORE)
     {
-        game.screen = Screen::Results;
+        game.winner = 1;
+        game.currentScreen = RESULTS;
+    }
+    else if (game.player2.score >= WINNING_SCORE)
+    {
+        game.winner = 2;
+        game.currentScreen = RESULTS;
     }
     else
     {
@@ -87,26 +104,31 @@ void awardPoint(Game& game, Point scorer)
 // names and scores at the top of the screen
 void drawScoreboard(const Game& game)
 {
-    string leftScore = to_string(game.leftPlayer.score);
-    string rightScore = to_string(game.rightPlayer.score);
+    string leftScore = to_string(game.player1.score);
+    string rightScore = to_string(game.player2.score);
 
-    // .c_str() changes the string into text that DrawText can use
-    DrawText(game.leftPlayer.name.c_str(), 30, 20, 30, GRAY);
+    DrawText(game.player1.name.c_str(), 30, 20, 30, GRAY);
     DrawText(leftScore.c_str(), 560, 15, 50, GRAY);
-
     DrawText(rightScore.c_str(), 700, 15, 50, GRAY);
 
-    // MeasureText gives the width of the text, so the right name ends at the right edge
-    int rightNameWidth = MeasureText(game.rightPlayer.name.c_str(), 30);
-    DrawText(game.rightPlayer.name.c_str(), 1250 - rightNameWidth, 20, 30, GRAY);
+    int rightNameWidth = MeasureText(game.player2.name.c_str(), 30);
+    DrawText(game.player2.name.c_str(), 1250 - rightNameWidth, 20, 30, GRAY);
 }
 
 // shows 3, 2, 1 in the middle of the screen
 void drawCountdown(const Game& game)
 {
-    int number = game.countdown + 0.99;   // 3.0 -> 3, 2.5 -> 3, 0.2 -> 1
-    string text = to_string(number);
+    int number = 1;
+    if (game.countdown > 2)
+    {
+        number = 3;
+    }
+    else if (game.countdown > 1)
+    {
+        number = 2;
+    }
 
+    string text = to_string(number);
     DrawText(text.c_str(), 615, 250, 100, GRAY);
 }
 
@@ -126,14 +148,13 @@ void updateResults(Game& game)
     {
         Vector2 mouse = GetMousePosition();
 
-        // checks if the mouse is inside the button
         if (CheckCollisionPointRec(mouse, playAgainButton))
         {
             startMatch(game);
         }
         if (CheckCollisionPointRec(mouse, menuButton))
         {
-            game.screen = Screen::Menu;
+            game.currentScreen = MAIN_MENU;
         }
     }
 }
@@ -141,20 +162,21 @@ void updateResults(Game& game)
 // shows the winner, final score and the two buttons
 void drawResults(const Game& game)
 {
-    string winner;
-    if (game.leftPlayer.score == WINNING_SCORE)
+    ClearBackground(BLACK);
+
+    string winnerName;
+    if (game.winner == 1)
     {
-        winner = game.leftPlayer.name;
+        winnerName = game.player1.name;
     }
     else
     {
-        winner = game.rightPlayer.name;
+        winnerName = game.player2.name;
     }
 
-    string winText = winner + " wins!";
-    string scoreText = to_string(game.leftPlayer.score) + " - " + to_string(game.rightPlayer.score);
+    string winText = winnerName + " wins!";
+    string scoreText = to_string(game.player1.score) + " - " + to_string(game.player2.score);
 
-    // MeasureText gives the width, so we can put the text in the middle
     int winWidth = MeasureText(winText.c_str(), 60);
     int scoreWidth = MeasureText(scoreText.c_str(), 50);
     DrawText(winText.c_str(), 640 - winWidth / 2, 220, 60, YELLOW);

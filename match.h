@@ -1,7 +1,8 @@
-#pragma once
+#ifndef MATCH_H
+#define MATCH_H
+
 #include "game.h"
 
-// Burhan's functions
 void startMatch(Game& game);
 void prepareServe(Game& game);
 void updateCountdown(Game& game, float dt);
@@ -11,3 +12,6 @@ void drawCountdown(const Game& game);
 void drawPauseScreen();
 void updateResults(Game& game);
 void drawResults(const Game& game);
+
+#endif
+

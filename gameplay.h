@@ -6,8 +6,10 @@
 
 void updatePaddles(Game& game, float dt);
 
-int updateBall(Game& game, float dt);
+point updateBall(Game& game, float dt);
 
 void drawCourt(const Game& game);
 
 #endif
+
+

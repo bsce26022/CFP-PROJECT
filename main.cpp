@@ -7,41 +7,43 @@
 int main()
 {
     InitWindow(COURT_WIDTH, COURT_HEIGHT, "Pong");
+    SetExitKey(KEY_NULL); // lets menus handle ESC instead of closing the window
     SetTargetFPS(60);
 
     Game game;
 
-    while (!WindowShouldClose())
+    while (!WindowShouldClose() && game.running)
     {
         float dt = GetFrameTime();
 
         // ----- update -----
-        if (game.screen == Screen::Menu)
+        if (game.currentScreen == MAIN_MENU)
         {
             updateMainMenu(game);
         }
-        else if (game.screen == Screen::Instructions)
+        else if (game.currentScreen == INSTRUCTIONS)
         {
             updateInstructions(game);
         }
-        else if (game.screen == Screen::Setup)
+        else if (game.currentScreen == SETUP)
         {
             if (updateSetup(game) == true)
             {
                 startMatch(game);
             }
         }
-        else if (game.screen == Screen::Countdown)
+        else if (game.currentScreen == COUNTDOWN)
         {
             updateCountdown(game, dt);
         }
-        else if (game.screen == Screen::Playing)
+        else if (game.currentScreen == GAMEPLAY)
         {
             if (IsKeyPressed(KEY_P))
             {
-                game.screen = Screen::Paused;
+                game.paused = !game.paused;
             }
-            else
+
+            if (game.paused == false)
             {
                 updatePaddles(game, dt);
 
@@ -52,14 +54,7 @@ int main()
                 }
             }
         }
-        else if (game.screen == Screen::Paused)
-        {
-            if (IsKeyPressed(KEY_P))
-            {
-                game.screen = Screen::Playing;
-            }
-        }
-        else if (game.screen == Screen::Results)
+        else if (game.currentScreen == RESULTS)
         {
             updateResults(game);
         }
@@ -68,36 +63,35 @@ int main()
         BeginDrawing();
         ClearBackground(BLACK);
 
-        if (game.screen == Screen::Menu)
+        if (game.currentScreen == MAIN_MENU)
         {
             drawMainMenu();
         }
-        else if (game.screen == Screen::Instructions)
+        else if (game.currentScreen == INSTRUCTIONS)
         {
             drawInstructions();
         }
-        else if (game.screen == Screen::Setup)
+        else if (game.currentScreen == SETUP)
         {
             drawSetup(game);
         }
-        else if (game.screen == Screen::Countdown)
+        else if (game.currentScreen == COUNTDOWN)
         {
             drawCourt(game);
             drawScoreboard(game);
             drawCountdown(game);
         }
-        else if (game.screen == Screen::Playing)
+        else if (game.currentScreen == GAMEPLAY)
         {
             drawCourt(game);
             drawScoreboard(game);
+
+            if (game.paused == true)
+            {
+                drawPauseScreen();
+            }
         }
-        else if (game.screen == Screen::Paused)
-        {
-            drawCourt(game);
-            drawScoreboard(game);
-            drawPauseScreen();
-        }
-        else if (game.screen == Screen::Results)
+        else if (game.currentScreen == RESULTS)
         {
             drawResults(game);
         }

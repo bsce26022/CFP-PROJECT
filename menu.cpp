@@ -1,6 +1,6 @@
 #include "menu.h"
 
-Color availableColors[8] = {RED, BLUE, GREEN, YELLOW, ORANGE, PURPLE, PINK, WHITE};
+Color availableColors[8] = {RED, BLUE, GREEN, YELLOW, ORANGE, PURPLE, PINK, WHITE, BLACK};
 
 void colourIndexLimiter(int &index){
     if (index > 7) index = 0;
