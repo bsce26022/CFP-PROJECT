@@ -56,6 +56,13 @@ struct Game{
     int winner = 0;  // 0 = no winner decided, 1 = player1 wins, 2 = player2 wins
     float countdown = 0.0f;  // seconds remaining before the ball is served
     bool serveRight = true;  // true: next serve travels right; false: left
+
+    int SetupSelection = 0;
+    int Player1ColorIndex = 0;
+    int Player2ColorIndex = 1;
+    int ballColorIndex = 2;
+    int backgroundColorIndex =7;
+
 };
 
 
